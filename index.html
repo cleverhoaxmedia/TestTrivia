@@ -123,6 +123,11 @@
   .opt .votes .pct{font-size:clamp(12px,1.3vw,16px);opacity:.62}
 
   /* ===== end screen: animated podium ===== */
+  /* blue scrim under the results so the podium + names read cleanly over the busy,
+     colour-drifting background. Sits above the blobs (z-index 0) but below the content. */
+  #end::before{content:"";position:fixed;inset:0;z-index:-1;
+    background:radial-gradient(130% 100% at 50% 38%, rgba(29,92,184,.62), rgba(15,58,120,.80) 55%, rgba(22,15,59,.92) 100%);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
   .endtitle{font-family:var(--display);font-weight:700;color:var(--gold);font-size:clamp(30px,6vw,60px);
     text-shadow:0 6px 0 rgba(0,0,0,.22);opacity:0;transform:translateY(-14px);animation:endin .6s ease .1s forwards}
   @keyframes endin{to{opacity:1;transform:none}}
@@ -134,8 +139,8 @@
   .ped.in .pcard{opacity:1;transform:none}
   .ped .medal{font-size:clamp(34px,6vw,64px);line-height:1;animation:medalbob 2.6s ease-in-out infinite}
   @keyframes medalbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
-  .ped .pname{font-family:var(--display);font-weight:700;color:#fff;font-size:clamp(16px,2.4vw,30px);
-    max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .ped .pname{font-family:var(--display);font-weight:700;color:#fff;font-size:clamp(15px,2.2vw,28px);
+    max-width:min(34vw,280px);white-space:normal;overflow-wrap:break-word;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.25)}
   .ped .ppts{font-family:var(--display);font-weight:600;color:var(--gold);font-size:clamp(13px,1.7vw,20px)}
   .ped .block{width:100%;margin-top:8px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--c),rgba(0,0,0,.15));
     border:3px solid rgba(255,255,255,.25);border-bottom:none;display:flex;align-items:flex-start;justify-content:center;
@@ -151,7 +156,7 @@
     background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
     font-family:var(--display);font-weight:600;font-size:clamp(13px,1.7vw,18px)}
   .ranklist .rank{width:2.2ch;text-align:right;color:var(--gold)}
-  .ranklist .name{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ranklist .name{flex:1;text-align:left;white-space:normal;overflow-wrap:break-word}
   .ranklist .pts{color:var(--pink-mid)}
 
   .stage[data-step="2"] .opt,.stage[data-step="3"] .opt{opacity:1;transform:rotate(var(--tilt))}
@@ -166,7 +171,7 @@
   .opt.correct .react{opacity:1;transform:scale(1)}
   @keyframes celebrate{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-3px) rotate(-2.5deg)}75%{transform:translateY(-3px) rotate(2.5deg)}}
 
-  .burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+  .burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
   .burst span{position:absolute;top:44%;left:50%;will-change:transform,opacity}
 
   /* ===== footer + counter ===== */
@@ -278,31 +283,38 @@
 <script>
   // ===== questions (correct answer listed first, then scrambled) =====
   const QUESTIONS = [
-    {q:"What year was the first Littlest Pet Shop toy released?", correct:"1992", wrong:["1997","2002","2012"]},
-    {q:"Which company made the first Littlest Pet Shop toys, before Hasbro?", correct:"Kenner", wrong:["LEGO","Mattel","Boeing"], pinD:"Boeing"},
-    {q:"What year, and what animal, was Littlest Pet Shop #1", correct:"2005, a Chihuahua", wrong:["2007, a Siamese Cat","2005, a Rabbit","2002, a Chihuahua"]},
-    {q:"There are as many Littlest Pet Shop generations as there are:", correct:"Days in a week", wrong:["Planets in the Solar System","Tentacles on a Squid","Ingredients in a Peanut Butter & Jelly Sandwich"]},
-    {q:"Besides the cat, which pet had an exclusive 2009 Comic-Con version?", correct:"Hippo", wrong:["Dog","Capybara","Chameleon"]},
-    {q:"What system was the first Littlest Pet Shop video game on?", correct:"Wii", wrong:["PlayStation 4","Xbox","Atari 2600"]},
-    {q:"What trait do nearly all G2 toys share?", correct:"Big, comic-style eyes", wrong:["Removable tails","Cloth ears","They were all scented"]},
-    {q:"Which play feature was removed from Littlest Pet Shop toys?", correct:"Magnetic Paws", wrong:['"Food Fight" Treat Launchers',"Bluetooth Speaker Connection","Glow-in-the-dark paint"], pinD:"Bluetooth Speaker Connection"},
-    {q:"Which is a real Littlest Pet Shop board game?", correct:"Littlest Pet Shop Monopoly", wrong:["Littlest Pet Shop Risk","Littlest Pet Shop Dungeons & Dragons","Littlest Pet Shop Candyland"]},
-    {q:"Which video game has an official Littlest Pet Shop collab?", correct:"Roblox", wrong:["Minecraft","Overwatch","Fortnite"]},
-    {q:"Which LPSTuber has the most subscribers?", correct:"LPS Hannah", wrong:["LightgoesRawr","SophieGTV","LPS Skittles"]},
-    {q:"Which event happened the same year the first Littlest Pet Shop show premiered?", correct:"The release of Toy Story", wrong:["The launch of the first cell phone","The fall of the Berlin Wall","The Y2K panic"]},
-    {q:"Which event happened the same year the second Littlest Pet Shop show premiered?", correct:"The London Olympics", wrong:["The last space shuttle launch","The first Sonic the Hedgehog movie","The launch of the iPhone"]},
-    {q:"Which event happened the same year the newest Littlest Pet Shop show premiered?", correct:"The royal wedding of Harry & Meghan", wrong:["The first Avengers movie","The launch of ChatGPT","The first ever photograph of a black hole"]},
-    {q:"Who was the main human character in the 2012 show?", correct:"Blythe Baxter", wrong:["Blair Bluth","Baxter Bright","Bridget Banner"]},
-    {q:"What was SophieGTV's hit 2011 series called?", correct:"Littlest Pet Shop: Popular", wrong:["Littlest Pet Shop: Drama","Littlest Pet Shop: The Vlogs","Littlest Pet Shop: Judgment Day"], pinD:"Littlest Pet Shop: Judgment Day"},
-    {q:"Which animal has never been made into a Littlest Pet Shop?", correct:"Hyena", wrong:["Caterpillar","Toucan","Kiwi"]},
-    {q:"Hasbro owns Littlest Pet Shop. Which of these do they also own?", correct:"Transformers", wrong:["LEGO","Hot Wheels","Halo"]},
-    {q:'What made the online game "Littlest Pet Shop VIPs" special?', correct:"It used real-world toys to unlock characters", wrong:["The game featured an official Metallica collaboration","It was the first game ever to have lootboxes","It was about aliens stealing pumpkins to throw at other planets"], pinD:"It was about aliens stealing pumpkins to throw them at other planets"},
-    {q:"What were these round, ball-like pets called?", correct:"Rolleroos", wrong:["Marblings","Sneak-eeze","Bounc-o-noids"]},
-    {q:"Why is this turtle so rare?", correct:"It was a promo giveaway for a licensing show", wrong:["It's the first LPS pet ever painted by a robot","It was recalled for using real turtle shell","It was only available in cereal boxes"]},
-    {q:'In the newest show, how do the pets reach "Paw-Tucket"?', correct:"A Magic Portal", wrong:["A Secret Train","They mail themselves there","They time-travel to a distant future where humans are extinct and pets rule the world"], pinD:"They time-travel to a distant future where humans are extinct and pets rule the world"},
-    {q:"How much did fashion magazine Marie Claire say this 2009 Comic-Con cat was worth?", correct:"$800", wrong:["$8","$8,000","$80"]},
-    {q:"Which of these is the biggest number?", correct:"The number of Lego Sets", wrong:["The number of Littlest Pet Shop variants","The number of Fortnite Skins","The number of Pokémon"]},
-    {q:"LPS 909 sells for $300–$700! ...What breed is it?", correct:"Dachshund", wrong:["Collie","Golden Retriever","Trick Question, it's a Cat"], pinD:"Trick Question, it's a Cat"}
+    // Ordered by difficulty: EASY first, then MEDIUM, ending on HARD. Each question carries its own
+    // image (img) and difficulty (diff); img keeps the right picture with the question after reorders.
+    // ───────────────── EASY (played first) ─────────────────
+    {q:"Which company made the first Littlest Pet Shop toys, before Hasbro?", correct:"Kenner", wrong:["LEGO","Mattel","Boeing"], pinD:"Boeing", img:"q2.png", diff:"easy"},
+    {q:"What year, and what animal, was Littlest Pet Shop #1", correct:"2005, a Chihuahua", wrong:["2007, a Siamese Cat","2005, a Rabbit","2002, a Chihuahua"], img:"q3.png", diff:"easy"},
+    {q:"There are as many Littlest Pet Shop generations as there are:", correct:"Days in a week", wrong:["Planets in the Solar System","Tentacles on a Squid","Ingredients in a Peanut Butter & Jelly Sandwich"], img:"q4.png", diff:"easy"},
+    {q:"Besides the cat, which pet had an exclusive 2009 Comic-Con version?", correct:"Hippo", wrong:["Dog","Capybara","Chameleon"], img:"q5.png", diff:"easy"},
+    {q:"What trait do nearly all G2 toys share?", correct:"Big, comic-style eyes", wrong:["Removable tails","Cloth ears","They were all scented"], img:"q7.png", diff:"easy"},
+    {q:"Which play feature was removed from Littlest Pet Shop toys?", correct:"Magnetic Paws", wrong:['"Food Fight" Treat Launchers',"Bluetooth Speaker Connection","Glow-in-the-dark paint"], pinD:"Bluetooth Speaker Connection", img:"q8.png", diff:"easy"},
+    {q:"Which is a real Littlest Pet Shop board game?", correct:"Littlest Pet Shop Monopoly", wrong:["Littlest Pet Shop Risk","Littlest Pet Shop Dungeons & Dragons","Littlest Pet Shop Candyland"], img:"q9.png", diff:"easy"},
+    {q:"Who was the main human character in the 2012 show?", correct:"Blythe Baxter", wrong:["Blair Bluth","Baxter Bright","Bridget Banner"], img:"q15.png", diff:"easy"},
+    {q:"Hasbro owns Littlest Pet Shop. Which of these do they also own?", correct:"Transformers", wrong:["LEGO","Hot Wheels","Halo"], img:"q18.png", diff:"easy"},
+    {q:'In the newest show, how do the pets reach "Paw-Tucket"?', correct:"A Magic Portal", wrong:["A Secret Train","They mail themselves there","They time-travel to a distant future where humans are extinct and pets rule the world"], pinD:"They time-travel to a distant future where humans are extinct and pets rule the world", img:"q22.png", diff:"easy"},
+    {q:"How much did fashion magazine Marie Claire say this 2009 Comic-Con cat was worth?", correct:"$800", wrong:["$8","$8,000","$80"], img:"q23.png", diff:"easy"},
+    {q:"Which of these is the biggest number?", correct:"The number of Lego Sets", wrong:["The number of Littlest Pet Shop variants","The number of Fortnite Skins","The number of Pokémon"], img:"q24.png", diff:"easy"},
+    // The three show-premiere questions run consecutively across the tier line: the (easy) first-show
+    // question ends EASY, then the two (medium) show questions lead MEDIUM — first → second → newest.
+    {q:"Which event happened the same year the first Littlest Pet Shop show premiered?", correct:"The release of Toy Story", wrong:["The launch of the first cell phone","The fall of the Berlin Wall","The Y2K panic"], img:"q12.png", diff:"easy"},
+    // ───────────────── MEDIUM ─────────────────
+    {q:"Which event happened the same year the second Littlest Pet Shop show premiered?", correct:"The London Olympics", wrong:["The last space shuttle launch","The first Sonic the Hedgehog movie","The launch of the iPhone"], img:"q13.png", diff:"medium"},
+    {q:"Which event happened the same year the newest Littlest Pet Shop show premiered?", correct:"The royal wedding of Harry & Meghan", wrong:["The first Avengers movie","The launch of ChatGPT","The first ever photograph of a black hole"], img:"q14.png", diff:"medium"},
+    {q:"What system was the first Littlest Pet Shop video game on?", correct:"Wii", wrong:["PlayStation 4","Xbox","Atari 2600"], img:"q6.png", diff:"medium"},
+    {q:"Which video game has an official Littlest Pet Shop collab?", correct:"Roblox", wrong:["Minecraft","Overwatch","Fortnite"], img:"q10.png", diff:"medium"},
+    {q:"Which LPSTuber has the most subscribers?", correct:"LPS Hannah", wrong:["LightgoesRawr","SophieGTV","LPS Skittles"], img:"q11.png", diff:"medium"},
+    {q:"What was SophieGTV's hit 2011 series called?", correct:"Littlest Pet Shop: Popular", wrong:["Littlest Pet Shop: Drama","Littlest Pet Shop: The Vlogs","Littlest Pet Shop: Judgment Day"], pinD:"Littlest Pet Shop: Judgment Day", img:"q16.png", diff:"medium"},
+    {q:"Which animal has never been made into a Littlest Pet Shop?", correct:"Hyena", wrong:["Caterpillar","Toucan","Kiwi"], img:"q17.png", diff:"medium"},
+    {q:"Why is this turtle so rare?", correct:"It was a promo giveaway for a licensing show", wrong:["It's the first LPS pet ever painted by a robot","It was recalled for using real turtle shell","It was only available in cereal boxes"], img:"q21.png", diff:"medium"},
+    // ───────────────── HARD (played last) ─────────────────
+    {q:"What year was the first Littlest Pet Shop toy released?", correct:"1992", wrong:["1997","2002","2012"], img:"q1.png", diff:"hard"},
+    {q:'What made the online game "Littlest Pet Shop VIPs" special?', correct:"It used real-world toys to unlock characters", wrong:["The game featured an official Metallica collaboration","It was the first game ever to have lootboxes","It was about aliens stealing pumpkins to throw at other planets"], pinD:"It was about aliens stealing pumpkins to throw at other planets", img:"q19.png", diff:"hard"},
+    {q:"What were these round, ball-like pets called?", correct:"Rolleroos", wrong:["Marblings","Sneak-eeze","Bounc-o-noids"], img:"q20.png", diff:"hard"},
+    {q:"LPS 909 sells for $300–$700! ...What breed is it?", correct:"Dachshund", wrong:["Collie","Golden Retriever","Trick Question, it's a Cat"], pinD:"Trick Question, it's a Cat", img:"q25.png", diff:"hard"}
   ];
 
   const LETTERS=["A","B","C","D"];
@@ -314,15 +326,20 @@
   // Custom one-shots keyed by name. A file's base (minus extension & trailing " NN") is
   // matched as a whole word inside a dropping answer. Files with no matching answer are harmless.
   const CUSTOM_SFX_FILES=["Atari.mp3","Boeing.mp3","Fortnite.mp3","Halo.mp3","Hot Wheels.mp3","Kenner.mp3",
-    "Lego.mp3","Mattel.mp3","Minecraft.mp3","Overwatch.mp3","Pet Shop.mp3","Playstation.mp3","Pokémon.mp3","Roblox.mp3","Wii.mp3","Xbox.mp3"];
+    "Lego.mp3","Mattel.mp3","Minecraft.mp3","Overwatch.mp3","Pet Shop.mp3","Playstation.mp3","Pokémon.mp3","Roblox.mp3","Wii.mp3","Xbox.mp3",
+    // Q18's winner "Transformers" is the one custom-sound screen with no branded winner sound.
+    // Listed here so that simply dropping a Transformers.mp3 into sound/ makes it play (harmless until then).
+    "Transformers.mp3"];
   const CUSTOM_SFX={};
   CUSTOM_SFX_FILES.forEach(f=>{
     const key=f.replace(/\.[^.]+$/,"").replace(/\s+\d+$/,"").trim().toLowerCase();
     (CUSTOM_SFX[key]=CUSTOM_SFX[key]||[]).push(f);
   });
   // "Drops" sequences played in order on answers that have no custom sound
-  const DROP_SEQUENCES={ Hit:["Drops/Hit-01.mp3","Drops/Hit-02.mp3","Drops/Hit-03.mp3"],
-                         Peg:["Drops/Peg-01.mp3","Drops/Peg-02.mp3","Drops/Peg-03.mp3"] };
+  const DROP_SEQUENCES={ Hit:["Drops/Hit-01.mp3","Drops/Hit-02.mp3","Drops/Hit-03.mp3","Drops/Hit-04.mp3"],
+                         Peg:["Drops/Peg-01.mp3","Drops/Peg-02.mp3","Drops/Peg-03.mp3","Drops/Peg-04.mp3"] };
+  // One sequence is chosen per question at reveal. The three wrong cards play -01/-02/-03 as they
+  // fall (in drop order); the correct answer plays -04 as it fills the screen (see crownWinner).
   const rand=arr=>arr[Math.floor(Math.random()*arr.length)];
   const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
   // keys needing a stricter match than their bare name (bare "pet shop" hits every fake LPS product)
@@ -455,6 +472,7 @@
   const cooldownBar=cooldown.querySelector("i");
   function runCooldown(ms){ms=ms||COOLDOWN;cooldownBar.style.animationDuration=ms+"ms";cooldown.classList.remove("active");void cooldown.offsetWidth;cooldown.classList.add("active");setTimeout(()=>cooldown.classList.remove("active"),ms);}
   const CASCADE_GATE=3400;               // A..D appear 1s apart, + ~0.4s to settle
+  const APPEAR_SFX_DELAY=300;            // a branded answer's sound fires ~as its card settles in
   function goToOptions(){
     if(step!==1) return;                 // picture -> options (auto after 1.5s)
     clearTimeout(autoTimer);
@@ -463,6 +481,12 @@
     // (which is the phones' cue to show the options) only when the cascade completes.
     optsLocked=true; clearTimeout(optsTimer);
     optsTimer=setTimeout(()=>{optsLocked=false; live().openVoting();},CASCADE_GATE);
+    // Branded answers announce themselves AS their card cascades in (one per second, in A..D
+    // order), so each joke has a beat to land before the reveal. Others appear silently.
+    [...optionsEl.querySelectorAll(".opt")].forEach((card,i)=>{
+      const custom=customSfxFor(card.dataset.answer);
+      if(custom) timers.push(setTimeout(()=>playSfx(rand(custom)), i*1000+APPEAR_SFX_DELAY));
+    });
     lastAdvance=Date.now(); runCooldown(CASCADE_GATE);
   }
 
@@ -480,7 +504,7 @@
     highlightQuestion(item.q);
     photoEl.innerHTML="";
     const img=document.createElement("img");
-    img.src="images/q"+(qIndex+1)+".png";
+    img.src="images/"+item.img;   // the question's own picture, so it follows the question after reorders
     img.alt="";
     photoEl.appendChild(img);
     optionsEl.innerHTML="";
@@ -511,6 +535,8 @@
   }
 
   // ===== reveal: drop the wrong cards, then crown the winner =====
+  const DROP_FALL=1050;                  // ms for a wrong card to fall fully offscreen
+  let winnerDropSfx=null;                // the chosen sequence's -04, played when the winner fills the screen
   function dropCard(card){
     if(card.dropSfx) timers.push(setTimeout(()=>playSfx(card.dropSfx),DROP_SFX_DELAY));
     const tilt=parseFloat(card.dataset.tilt)||0;
@@ -522,7 +548,7 @@
       {transform:`rotate(${tilt}deg) translate(0,0)`,opacity:1,offset:0},
       {transform:`rotate(${tilt-4}deg) translate(0,-24px)`,opacity:1,offset:0.14},
       {transform:`translate(${drift}px,132vh) rotate(${spin}deg)`,opacity:1,offset:1}
-    ],{duration:1050,easing:"cubic-bezier(.5,.03,.9,.35)",fill:"forwards"});
+    ],{duration:DROP_FALL,easing:"cubic-bezier(.5,.03,.9,.35)",fill:"forwards"});
   }
   // Paint how the room voted. `opts` is in DOM order, which is A/B/C/D, which is the
   // choice index the phones send. Returns false when nobody voted (or we're offline).
@@ -539,6 +565,52 @@
     return true;
   }
 
+  // ===== winner sound =====
+  // The crowned answer gets a generic victory sting from sound/Winner/ (shuffle-bag, no repeats
+  // until all heard). Branded answers already made their own sound as they appeared, so the
+  // winner doesn't reprise it here — this is purely the "you got it" fanfare. Missing files are
+  // harmless: WINNER_COUNT 0, or a file that isn't there, simply plays nothing and never blocks.
+  // TO ENABLE: drop files named Winner-01.mp3, Winner-02.mp3, … into sound/Winner/, then set
+  // WINNER_COUNT to how many there are. Same convention as the ambient tracks above.
+  const WINNER_DIR="Winner/";                     // relative to SFX_DIR ("sound/")
+  const WINNER_COUNT=0;                            // <-- set to the number of Winner-NN.mp3 files present
+  let winnerBag=[];                                // shuffle-bag: no repeats until all have been heard
+  function nextWinnerFile(){
+    if(WINNER_COUNT<1) return null;
+    if(!winnerBag.length){
+      for(let i=1;i<=WINNER_COUNT;i++) winnerBag.push(WINNER_DIR+"Winner-"+String(i).padStart(2,"0")+".mp3");
+      shuffle(winnerBag);
+    }
+    return winnerBag.shift();
+  }
+  function playWinnerSfx(){
+    const f=nextWinnerFile();
+    if(f) playSfx(f);                              // generic victory sting
+  }
+
+  // ===== champion pop =====
+  // Fly the winning card into the middle of the answer area and roughly double its size,
+  // regardless of which quadrant it started in. Clamped so it never spills off the projector.
+  // transform-origin is centre, so scaling holds the card's centre while translate drops that
+  // centre onto the answer-area centre. Left as a fill:forwards animation; the next question
+  // rebuilds the options from scratch, so there's nothing to clean up.
+  function championize(card){
+    const r=card.getBoundingClientRect();
+    if(!r.width||!r.height) return;
+    const area=optionsEl.getBoundingClientRect();
+    const cx=area.left+area.width/2, cy=area.top+area.height/2;
+    const dx=cx-(r.left+r.width/2), dy=cy-(r.top+r.height/2);
+    const fit=Math.min((window.innerWidth*0.86)/r.width,(window.innerHeight*0.74)/r.height);
+    const scale=Math.max(1,Math.min(2,fit));      // "double", but never larger than the screen allows
+    card.style.zIndex="4";
+    card.style.willChange="transform";
+    card.animate(
+      [{transform:"translate(0px,0px) scale(1)"},
+       {transform:`translate(${dx}px,${dy}px) scale(${scale})`}],
+      {duration:700,easing:"cubic-bezier(.2,1.5,.4,1)",fill:"forwards"}
+    );
+  }
+
   function startReveal(){
     revealing=true;
     setHint("","","🥁 Drumroll…");
@@ -548,22 +620,27 @@
     const hold=paintTally(opts)?TALLY_HOLD:0;
     const wrong=shuffle(opts.filter(o=>o.dataset.correct!=="true"));
     const correct=opts.find(o=>o.dataset.correct==="true");
-    // assign each falling card a sound, in the order it drops: its custom sound if the
-    // answer matches one, else the next sound of a randomly-picked Drops sequence.
+    // Branded custom sounds moved to card-appear time (see goToOptions). The reveal now plays one
+    // Drops sequence in order: the three wrong cards get -01/-02/-03 in the order they fall, and
+    // the correct answer gets -04 (winnerDropSfx), played when it fills the screen — one clean set.
     const seq=DROP_SEQUENCES[rand(Object.keys(DROP_SEQUENCES))];
-    let seqIdx=0;
-    wrong.forEach(card=>{
-      const custom=customSfxFor(card.dataset.answer);
-      card.dropSfx = custom ? rand(custom) : seq[seqIdx++ % seq.length];
-    });
+    wrong.forEach((card,i)=>{ card.dropSfx=seq[i % seq.length]; });
+    winnerDropSfx=seq[wrong.length % seq.length];
     // gaps: beat -> 2s -> 3s, all pushed back by the tally hold when there are votes to read
-    const schedule=[600+hold, 600+2000+hold, 600+2000+3000+hold];
+    const lastDrop=600+2000+3000+hold;
+    const schedule=[600+hold, 600+2000+hold, lastDrop];
     wrong.forEach((card,i)=>timers.push(setTimeout(()=>dropCard(card),schedule[i])));
-    timers.push(setTimeout(()=>crownWinner(correct),600+2000+3000+150+hold));
+    // Crown as the last wrong card sweeps away — no waiting for it to fully clear. The champion
+    // sits above the others (z-index), so the slight overlap reads as the winner rising up in
+    // front of the departing card. Nudge this offset to taste.
+    timers.push(setTimeout(()=>crownWinner(correct),lastDrop+600));
   }
   function crownWinner(card){
     card.style.transitionDelay="0s";
     card.classList.add("correct");
+    championize(card);                    // pop to the centre + grow…
+    if(winnerDropSfx) playSfx(winnerDropSfx);   // …the sequence's -04 lands as it fills the screen…
+    playWinnerSfx();                      // …plus a generic victory sting if any Winner-NN files exist
     fireBurst();
     live().reveal(correctIndex);         // phones light up green/red in time with the confetti
     revealing=false;
@@ -572,14 +649,19 @@
   }
 
   // ===== confetti =====
-  function fireBurst(){
+  // A single burst. Pass an origin (px) to pop it anywhere on screen; defaults to the
+  // upper-centre anchor the reveal has always used.
+  function fireBurst(ox,oy){
     const host=document.getElementById("burst");
+    const cx=(ox==null?window.innerWidth/2:ox);
+    const cy=(oy==null?window.innerHeight*0.44:oy);
     const colors=["#d4197a","#1d5cb8","#0ab5c0","#7246be","#ffd34d","#ffffff"];
     const emojis=["🎉","🎊","🐾","⭐","🎀","💖","✨"];
     const N=48;
     for(let i=0;i<N;i++){
       const isEmoji=i%4===0;
       const s=document.createElement("span");
+      s.style.left=cx+"px"; s.style.top=cy+"px";
       const angle=(Math.PI*2*i)/N+Math.random()*.35;
       const dist=140+Math.random()*300;
       const dx=Math.cos(angle)*dist, dy=Math.sin(angle)*dist-40;
@@ -592,6 +674,45 @@
       );
       host.appendChild(s);
       setTimeout(()=>s.remove(),1500);
+    }
+  }
+
+  // A rolling volley of bursts at random spots up top — the fireworks finale for the podium.
+  function fireworksFinale(shots){
+    shots=shots||7;
+    for(let i=0;i<shots;i++){
+      const x=window.innerWidth*(0.14+Math.random()*0.72);
+      const y=window.innerHeight*(0.12+Math.random()*0.42);
+      timers.push(setTimeout(()=>fireBurst(x,y),i*340));
+    }
+  }
+  // A shower of big emoji that rain down and bounce a couple of times before fading.
+  function celebrationRain(count){
+    const host=document.getElementById("burst");
+    const set=["🎉","🎊","🏆","⭐","🥳","💖","🎀","✨","🐾"];
+    count=count||20;
+    for(let i=0;i<count;i++){
+      const s=document.createElement("span");
+      s.textContent=rand(set);
+      s.style.position="absolute";
+      s.style.left=(Math.random()*100)+"vw";
+      s.style.top="-10vh";
+      s.style.fontSize=(1.5+Math.random()*2)+"rem";
+      s.style.willChange="transform";
+      const floor=70+Math.random()*18;              // vh where it "lands"
+      const delay=Math.random()*1500;
+      const fall=850+Math.random()*450;
+      const spin=(Math.random()*140-70)|0;
+      s.animate([
+        {transform:"translateY(0) rotate(0deg)",opacity:1,offset:0},
+        {transform:`translateY(${floor}vh) rotate(${spin}deg)`,easing:"cubic-bezier(.35,.9,.55,1)",opacity:1,offset:0.5},
+        {transform:`translateY(${floor-13}vh) rotate(${spin}deg)`,easing:"ease-out",opacity:1,offset:0.66},
+        {transform:`translateY(${floor}vh) rotate(${spin}deg)`,easing:"cubic-bezier(.35,.9,.55,1)",opacity:1,offset:0.8},
+        {transform:`translateY(${floor-5}vh) rotate(${spin}deg)`,easing:"ease-out",opacity:1,offset:0.9},
+        {transform:`translateY(${floor}vh) rotate(${spin}deg)`,opacity:0,offset:1}
+      ],{duration:fall+1400,delay,fill:"forwards"});
+      host.appendChild(s);
+      setTimeout(()=>s.remove(),delay+fall+1600);
     }
   }
 
@@ -624,6 +745,15 @@
     runCooldown();
   }
   const MEDALS=["🥇","🥈","🥉"];
+
+  // --- TEST ONLY: dummy leaderboard so the end screen can be observed offline. ---
+  // --- Remove this const AND the fallback line in showEnd() before pushing.    ---
+  const TEST_LEADERBOARD=[
+    {name:"Alexandra Kingsworth",score:24},{name:"Hannah",score:22},{name:"Skittles McGee",score:19},
+    {name:"Blythe",score:17},{name:"Zoe",score:15},{name:"Bartholomew Pepperton",score:12},
+    {name:"Penny",score:9},{name:"Sunil",score:6}
+  ];
+
   // Build the podium (top 3) plus a list of everyone else, and stagger them in:
   // the pedestals rise 3rd -> 2nd -> 1st, then the runners-up list fades up.
   function paintPodium(rows){
@@ -648,11 +778,20 @@
       row.append(rank,name,pts);
       rankList.appendChild(row);
     });
-    // rise order: 3rd first (last DOM child), then 2nd, then 1st, with a confetti flourish
+    // rise order: 3rd first (last DOM child), then 2nd, then 1st. A suspense beat up front,
+    // a confetti pop as each pedestal locks in, then a fireworks + emoji-rain finale on #1.
     const peds=[...podium.querySelectorAll(".ped")];
     const riseOrder=[peds[2],peds[1],peds[0]].filter(Boolean);
-    riseOrder.forEach((ped,i)=>timers.push(setTimeout(()=>ped.classList.add("in"),500+i*450)));
-    timers.push(setTimeout(fireBurst,500+riseOrder.length*450));
+    const BUILD=800;                        // hold on the empty podium so the reveal has weight
+    riseOrder.forEach((ped,i)=>timers.push(setTimeout(()=>{
+      ped.classList.add("in");
+      const r=ped.getBoundingClientRect();
+      fireBurst(r.left+r.width/2, r.top+r.height*0.2);   // a pop right where the pedestal lands
+    },BUILD+i*650)));
+    const finale=BUILD+riseOrder.length*650+200;
+    timers.push(setTimeout(()=>{ fireworksFinale(); celebrationRain(); },finale));
+    // a second wave a beat later so the celebration lingers
+    timers.push(setTimeout(()=>fireworksFinale(5),finale+2600));
   }
   async function showEnd(){
     phase="end";
@@ -660,7 +799,10 @@
     footer.classList.add("hidden");
     counter.style.display="none";
     const rows=await live().endGame();   // resolves undefined when offline
-    if(rows&&rows.length) paintPodium(rows);
+    // TEST ONLY: always show the dummy podium so it can be observed regardless of Firestore
+    // state. Before pushing, delete this line + TEST_LEADERBOARD and restore the real one below.
+    paintPodium(TEST_LEADERBOARD);
+    // if(rows&&rows.length) paintPodium(rows);   // <-- real behaviour: restore before pushing
   }
 
   function advance(){
@@ -686,6 +828,24 @@
     if(phase==="playing" && !window.confirm("Start a NEW game? This clears the current game and everyone's scores.")) return;
     await live().newGame();
     location.reload();
+  }
+
+  // DEV: jump straight to the next question, skipping the reveal animation, drops and winner
+  // sound. Bound to the "N" key for testing. Cancels everything pending so nothing from the
+  // skipped question fires late. (Remove the keybind below for production if a stray press
+  // skipping a live question would be a problem.)
+  function devSkip(){
+    if(phase!=="playing") return;
+    clearTimeout(autoTimer); clearTimeout(optsTimer);
+    timers.forEach(clearTimeout); timers=[];
+    optsLocked=false; revealing=false; winnerDropSfx=null;
+    if(qIndex<QUESTIONS.length-1){
+      qIndex++; renderQuestion(); setStep(0);
+      setHint("Tap","space","for the picture 📸");
+      lastAdvance=Date.now(); runCooldown();
+    } else {
+      showEnd();
+    }
   }
 
   // ===== image lightbox (tap I to expand the active question's photo) =====
@@ -719,7 +879,12 @@
     else if(e.key==="i"||e.key==="I"){e.preventDefault();toggleLightbox();}
     else if(e.key==="Escape"){ if(lbOpen) closeLightbox(); }
     else if(e.key==="r"||e.key==="R"){newGame();}
+    else if(e.key==="n"||e.key==="N"){devSkip();}   // DEV: skip to next question (no animation/sound)
   });
+
+  // TEST ONLY (pairs with TEST_LEADERBOARD): preview the end screen from the console with
+  // __previewEnd() instead of playing all 25 questions. Remove this before pushing.
+  window.__previewEnd=()=>showEnd();
 </script>
 </body>
 </html>
